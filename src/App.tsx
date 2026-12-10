@@ -255,6 +255,49 @@ const JOURNAL_GALLERY: JournalScreenshotItem[] = [
   }
 ];
 
+const BIM_VIEWER_GALLERY: JournalScreenshotItem[] = [
+  {
+    id: 'bim-workspace',
+    img: 'assets/bim-workspace.png',
+    num: '01',
+    label: 'Workspace',
+    title: 'AECO Pulse Studio Workspace & CDE Dashboard',
+    badge: 'ISO 19650 CDE',
+    urlPath: 'master-bim-software.web.app/workspace',
+    caption: 'Multi-project BIM workspace featuring ISO 19650 containers, naming compliance, BCF coordination issues, recent models, and quick-launch BIM tools.'
+  },
+  {
+    id: 'bim-3d-viewer',
+    img: 'assets/bim-3d-viewer.jpg',
+    num: '02',
+    label: '3D Viewer',
+    title: 'Interactive 3D BIM Viewport & Coordination Tools',
+    badge: 'That Open 3D',
+    urlPath: 'master-bim-software.web.app/projects/cype-archi/viewer',
+    caption: 'Real-time IFC/Fragments 3D viewer with ViewCube, compass, visibility/isolate/ghost controls, section cuts, measurements, clash QA, and spatial tree.'
+  },
+  {
+    id: 'bim-2d-paperspace',
+    img: 'assets/bim-2d-paperspace.jpg',
+    num: '03',
+    label: '2D Plans & DXF',
+    title: '2D Technical Drawings & PaperSpace Split Studio',
+    badge: '2D CAD & DXF',
+    urlPath: 'master-bim-software.web.app/projects/cype-archi/2d-cad',
+    caption: 'Synchronized 3D BIM + 2D PaperSpace A3 sheet split view with automatic storey projection, CAD layers, auto-dimensions, and AutoCAD DXF export.'
+  },
+  {
+    id: 'bim-ifc-frag-studio',
+    img: 'assets/bim-ifc-frag-studio.jpg',
+    num: '04',
+    label: 'IFC → FRAG Studio',
+    title: 'Node.js IFC → FRAG Converter & Compression Studio',
+    badge: '26× Compression',
+    urlPath: 'master-bim-software.web.app/tools/ifc-frag-studio',
+    caption: 'Realtime Node.js backend pipeline converting 36.70 MB IFC models into 1.41 MB Fragments (26.08× smaller) with WebIFC class filtering and instant 3D preview.'
+  }
+];
+
 const PROJECT_IMAGES = JOURNAL_GALLERY.map((j) => j.img);
 
 // ─── Pro Architectural BIM Boot Loader ──────────────────────────────────
@@ -612,10 +655,12 @@ export default function App() {
 
   // Project screenshot carousel state
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [bimSlide, setBimSlide] = useState(0);
 
   // Modals
   const [selectedCert, setSelectedCert] = useState<string | null>(null);
   const [journalLightboxIndex, setJournalLightboxIndex] = useState<number | null>(null);
+  const [bimLightboxIndex, setBimLightboxIndex] = useState<number | null>(null);
   const [videoModalOpen, setVideoModalOpen] = useState(false);
   const [caseStudyOpen, setCaseStudyOpen] = useState(false);
   const [arcadeModalOpen, setArcadeModalOpen] = useState(false);
@@ -743,6 +788,7 @@ export default function App() {
         setMenuActive(false);
         setSelectedCert(null);
         setJournalLightboxIndex(null);
+        setBimLightboxIndex(null);
         setVideoModalOpen(false);
         setCaseStudyOpen(false);
         setArcadeModalOpen(false);
@@ -1505,6 +1551,108 @@ export default function App() {
                   <i className="fa-solid fa-earth-africa" />{translateText(" CESIUM GIS & 3D TILES")}</span>
                 <span className="arch-badge">
                   <i className="fa-solid fa-robot" />{translateText(" CLASH QA & MCP AI")}</span>
+              </div>
+
+              {/* 4-Picture Interactive Showcase for Master BIM Viewer */}
+              <div className="journal-showcase">
+                <div className="journal-mock-browser-bar">
+                  <div className="journal-traffic-dots">
+                    <span className="dot-red" />
+                    <span className="dot-yellow" />
+                    <span className="dot-green" />
+                  </div>
+                  <div className="journal-url-pill">
+                    <i className="fa-solid fa-lock" />
+                    <span>https://{BIM_VIEWER_GALLERY[bimSlide].urlPath}</span>
+                  </div>
+                  <div className="journal-bar-actions">
+                    <span className="journal-badge-pill">
+                      {BIM_VIEWER_GALLERY[bimSlide].label} ({BIM_VIEWER_GALLERY[bimSlide].num}/04)
+                    </span>
+                    <button
+                      type="button"
+                      className="journal-enlarge-btn"
+                      onClick={() => setBimLightboxIndex(bimSlide)}
+                      aria-label={translateText("Enlarge screenshot")}
+                    >
+                      <i className="fa-solid fa-expand" />
+                      <span>{translateText("Enlarge")}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  className="journal-screen-viewport"
+                  onClick={() => setBimLightboxIndex(bimSlide)}
+                  title={translateText("Click to view full resolution")}
+                >
+                  <img
+                    src={BIM_VIEWER_GALLERY[bimSlide].img}
+                    alt={translateText(`${BIM_VIEWER_GALLERY[bimSlide].label} - ${BIM_VIEWER_GALLERY[bimSlide].title}`)}
+                    className="journal-screen-img"
+                  />
+                  <button
+                    type="button"
+                    className="journal-nav-btn journal-nav-prev"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setBimSlide((prev) => (prev === 0 ? BIM_VIEWER_GALLERY.length - 1 : prev - 1));
+                    }}
+                    aria-label={translateText("Previous screenshot")}
+                  >
+                    <i className="fa-solid fa-chevron-left" />
+                  </button>
+                  <button
+                    type="button"
+                    className="journal-nav-btn journal-nav-next"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setBimSlide((prev) => (prev + 1) % BIM_VIEWER_GALLERY.length);
+                    }}
+                    aria-label={translateText("Next screenshot")}
+                  >
+                    <i className="fa-solid fa-chevron-right" />
+                  </button>
+                  <div className="journal-viewport-hint">
+                    <i className="fa-solid fa-magnifying-glass-plus" />
+                    <span>{translateText("Click to view full resolution")}</span>
+                  </div>
+                </div>
+
+                <div className="journal-caption-bar">
+                  <div className="journal-caption-header">
+                    <div className="journal-caption-title-wrap">
+                      <span className="journal-pic-tag">{BIM_VIEWER_GALLERY[bimSlide].label}</span>
+                      <h4 className="journal-caption-title">{translateText(BIM_VIEWER_GALLERY[bimSlide].title)}</h4>
+                    </div>
+                    <span className="journal-caption-counter">
+                      {BIM_VIEWER_GALLERY[bimSlide].num} / 04 · {translateText(BIM_VIEWER_GALLERY[bimSlide].badge)}
+                    </span>
+                  </div>
+                  <p className="journal-caption-text">{translateText(BIM_VIEWER_GALLERY[bimSlide].caption)}</p>
+                </div>
+
+                <div className="journal-thumbs-row" role="tablist" aria-label={translateText("Master BIM Viewer 4 views")}>
+                  {BIM_VIEWER_GALLERY.map((item, idx) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={bimSlide === idx}
+                      className={`journal-thumb-item ${bimSlide === idx ? 'active' : ''}`}
+                      onClick={() => setBimSlide(idx)}
+                      title={`${item.label}: ${item.title}`}
+                    >
+                      <div className="journal-thumb-img-wrap">
+                        <img src={item.img} alt={`${item.label} preview`} className="journal-thumb-img" />
+                      </div>
+                      <div className="journal-thumb-meta">
+                        <span className="journal-thumb-num">{item.num}</span>
+                        <span className="journal-thumb-badge">{translateText(item.badge)}</span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {/* High-Tech Project Telemetry HUD */}
@@ -2707,6 +2855,89 @@ export default function App() {
 
             <div className="journal-lightbox-caption">
               <span>{translateText(JOURNAL_GALLERY[journalLightboxIndex].caption)}</span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ─── Master BIM Viewer Lightbox Modal ─── */}
+      <AnimatePresence>
+        {bimLightboxIndex !== null && (
+          <motion.div
+            className="journal-lightbox-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setBimLightboxIndex(null)}
+          >
+            <div className="journal-lightbox-header" onClick={(e) => e.stopPropagation()}>
+              <div className="journal-lightbox-title-group">
+                <span className="journal-badge-pill">
+                  {BIM_VIEWER_GALLERY[bimLightboxIndex].label} ({BIM_VIEWER_GALLERY[bimLightboxIndex].num}/04)
+                </span>
+                <h4 className="journal-lightbox-title">
+                  {translateText(BIM_VIEWER_GALLERY[bimLightboxIndex].title)}
+                </h4>
+              </div>
+              <div className="journal-lightbox-controls">
+                <a
+                  href={BIM_VIEWER_GALLERY[bimLightboxIndex].img}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="journal-enlarge-btn"
+                >
+                  <i className="fa-solid fa-arrow-up-right-from-square" />
+                  <span>{translateText("Open Raw")}</span>
+                </a>
+                <button
+                  type="button"
+                  className="modal-close-btn"
+                  onClick={() => setBimLightboxIndex(null)}
+                  aria-label={translateText("Close lightbox")}
+                >
+                  <i className="fa-solid fa-xmark" />
+                </button>
+              </div>
+            </div>
+
+            <div className="journal-lightbox-stage" onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                className="journal-nav-btn journal-nav-prev"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setBimLightboxIndex((prev) =>
+                    prev === null || prev === 0 ? BIM_VIEWER_GALLERY.length - 1 : prev - 1
+                  );
+                }}
+                aria-label={translateText("Previous screenshot")}
+              >
+                <i className="fa-solid fa-chevron-left" />
+              </button>
+              <img
+                src={BIM_VIEWER_GALLERY[bimLightboxIndex].img}
+                alt={translateText(
+                  `${BIM_VIEWER_GALLERY[bimLightboxIndex].label} - ${BIM_VIEWER_GALLERY[bimLightboxIndex].title}`
+                )}
+                className="journal-lightbox-img"
+              />
+              <button
+                type="button"
+                className="journal-nav-btn journal-nav-next"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setBimLightboxIndex((prev) =>
+                    prev === null ? 0 : (prev + 1) % BIM_VIEWER_GALLERY.length
+                  );
+                }}
+                aria-label={translateText("Next screenshot")}
+              >
+                <i className="fa-solid fa-chevron-right" />
+              </button>
+            </div>
+
+            <div className="journal-lightbox-caption">
+              <span>{translateText(BIM_VIEWER_GALLERY[bimLightboxIndex].caption)}</span>
             </div>
           </motion.div>
         )}
