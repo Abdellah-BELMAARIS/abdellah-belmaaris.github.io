@@ -601,11 +601,11 @@ export default function App() {
   const [theme, setTheme] = useState<ThemeType>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('portfolio-theme');
-      if (saved === 'dark' || saved === 'violet' || saved === 'light') {
+      if (saved === 'jarvis' || saved === 'dark' || saved === 'violet' || saved === 'light') {
         return saved as ThemeType;
       }
     }
-    return 'dark';
+    return 'jarvis';
   });
   const [menuActive, setMenuActive] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');

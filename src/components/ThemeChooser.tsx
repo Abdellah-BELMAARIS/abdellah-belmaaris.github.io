@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { t as translateText } from '../i18n';
 
-export type ThemeType = 'dark' | 'violet' | 'light';
+export type ThemeType = 'jarvis' | 'dark' | 'violet' | 'light';
 
 interface ThemeOption {
   id: ThemeType;
@@ -15,6 +15,15 @@ interface ThemeOption {
 }
 
 export const THEME_OPTIONS: ThemeOption[] = [
+  {
+    id: 'jarvis',
+    name: 'Jarvis HUD',
+    subtitle: 'TweakCN Pure Black & Holographic Cyan',
+    icon: 'fa-solid fa-microchip',
+    bgPreview: '#000000',
+    accentPreview: '#00F2FF',
+    secondaryPreview: '#00E1FF'
+  },
   {
     id: 'dark',
     name: 'Cyber Obsidian',
@@ -121,7 +130,7 @@ export default function ThemeChooser({ currentTheme, onThemeChange }: ThemeChoos
                 <i className="fa-solid fa-palette" style={{ marginRight: '6px' }} />
                 {translateText("Select Theme")}
               </span>
-              <span className="theme-chooser-count">3 {translateText("Palettes")}</span>
+              <span className="theme-chooser-count">{THEME_OPTIONS.length} {translateText("Palettes")}</span>
             </div>
 
             <div className="theme-options-list" role="radiogroup">
