@@ -661,6 +661,7 @@ export default function App() {
   const [selectedCert, setSelectedCert] = useState<string | null>(null);
   const [journalLightboxIndex, setJournalLightboxIndex] = useState<number | null>(null);
   const [bimLightboxIndex, setBimLightboxIndex] = useState<number | null>(null);
+  const [bimLightboxZoom, setBimLightboxZoom] = useState<number>(1);
   const [videoModalOpen, setVideoModalOpen] = useState(false);
   const [caseStudyOpen, setCaseStudyOpen] = useState(false);
   const [arcadeModalOpen, setArcadeModalOpen] = useState(false);
@@ -1671,7 +1672,7 @@ export default function App() {
                 </div>
                 <div className="telemetry-stat-chip">
                   <span className="telemetry-stat-label">STATUS</span>
-                  <span className="telemetry-stat-val"><i className="fa-solid fa-globe" /> {translateText("Live Production App")}</span>
+                  <span className="telemetry-stat-val"><i className="fa-solid fa-clock" /> {translateText("Coming Soon")}</span>
                 </div>
               </div>
 
@@ -1693,16 +1694,15 @@ export default function App() {
               </div>
 
               <div className="project-actions-row">
-                <a
-                  href="https://master-bim-software.web.app/"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <span
                   className="btn btn-primary"
                   id="master-bim-live-btn"
+                  style={{ opacity: 0.82, cursor: 'default', pointerEvents: 'none' }}
+                  aria-disabled="true"
                 >
-                  <i className="fa-solid fa-cubes" style={{ marginRight: '8px' }} />
-                  {translateText("Launch Live Viewer")} <span className="btn-arrow">↗</span>
-                </a>
+                  <i className="fa-solid fa-clock" style={{ marginRight: '8px' }} />
+                  {translateText("Live Viewer — Coming Soon")}
+                </span>
                 <span
                   className="btn btn-secondary private-repo-badge"
                   id="master-bim-private-badge"
@@ -2868,7 +2868,10 @@ export default function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setBimLightboxIndex(null)}
+            onClick={() => {
+              setBimLightboxIndex(null);
+              setBimLightboxZoom(1);
+            }}
           >
             <div className="journal-lightbox-header" onClick={(e) => e.stopPropagation()}>
               <div className="journal-lightbox-title-group">
@@ -2880,6 +2883,33 @@ export default function App() {
                 </h4>
               </div>
               <div className="journal-lightbox-controls">
+                <button
+                  type="button"
+                  className="journal-enlarge-btn"
+                  onClick={() => setBimLightboxZoom((z) => Math.max(1, Number((z - 0.35).toFixed(2))))}
+                  aria-label={translateText("Zoom out")}
+                  title={translateText("Zoom out")}
+                >
+                  <i className="fa-solid fa-magnifying-glass-minus" />
+                </button>
+                <button
+                  type="button"
+                  className="journal-enlarge-btn"
+                  onClick={() => setBimLightboxZoom(1)}
+                  aria-label={translateText("Reset zoom")}
+                  title={translateText("Reset zoom")}
+                >
+                  <span>{Math.round(bimLightboxZoom * 100)}%</span>
+                </button>
+                <button
+                  type="button"
+                  className="journal-enlarge-btn"
+                  onClick={() => setBimLightboxZoom((z) => Math.min(3, Number((z + 0.35).toFixed(2))))}
+                  aria-label={translateText("Zoom in")}
+                  title={translateText("Zoom in")}
+                >
+                  <i className="fa-solid fa-magnifying-glass-plus" />
+                </button>
                 <a
                   href={BIM_VIEWER_GALLERY[bimLightboxIndex].img}
                   target="_blank"
@@ -2892,7 +2922,10 @@ export default function App() {
                 <button
                   type="button"
                   className="modal-close-btn"
-                  onClick={() => setBimLightboxIndex(null)}
+                  onClick={() => {
+                    setBimLightboxIndex(null);
+                    setBimLightboxZoom(1);
+                  }}
                   aria-label={translateText("Close lightbox")}
                 >
                   <i className="fa-solid fa-xmark" />
@@ -2900,12 +2933,17 @@ export default function App() {
               </div>
             </div>
 
-            <div className="journal-lightbox-stage" onClick={(e) => e.stopPropagation()}>
+            <div
+              className="journal-lightbox-stage"
+              onClick={(e) => e.stopPropagation()}
+              style={{ overflow: bimLightboxZoom > 1 ? 'auto' : 'hidden' }}
+            >
               <button
                 type="button"
                 className="journal-nav-btn journal-nav-prev"
                 onClick={(e) => {
                   e.stopPropagation();
+                  setBimLightboxZoom(1);
                   setBimLightboxIndex((prev) =>
                     prev === null || prev === 0 ? BIM_VIEWER_GALLERY.length - 1 : prev - 1
                   );
@@ -2920,12 +2958,21 @@ export default function App() {
                   `${BIM_VIEWER_GALLERY[bimLightboxIndex].label} - ${BIM_VIEWER_GALLERY[bimLightboxIndex].title}`
                 )}
                 className="journal-lightbox-img"
+                onClick={() => setBimLightboxZoom((z) => (z > 1 ? 1 : 1.85))}
+                title={translateText(bimLightboxZoom > 1 ? "Click to reset zoom" : "Click to zoom in")}
+                style={{
+                  transform: `scale(${bimLightboxZoom})`,
+                  transformOrigin: 'center center',
+                  transition: 'transform 0.2s ease',
+                  cursor: bimLightboxZoom > 1 ? 'zoom-out' : 'zoom-in',
+                }}
               />
               <button
                 type="button"
                 className="journal-nav-btn journal-nav-next"
                 onClick={(e) => {
                   e.stopPropagation();
+                  setBimLightboxZoom(1);
                   setBimLightboxIndex((prev) =>
                     prev === null ? 0 : (prev + 1) % BIM_VIEWER_GALLERY.length
                   );
